@@ -12,15 +12,15 @@
             <div class="navbar-brand" data-page="home">📊 在线投票系统</div>
             <div class="navbar-links">
                 <a href="#" data-page="home">首页</a>
-                <a href="#" data-page="create-poll" style="display: none;">创建投票</a>
-                <a href="#" data-page="my-polls" style="display: none;">我的投票</a>
+                <a href="#" data-page="create-poll" class="nav-item-auth hidden">创建投票</a>
+                <a href="#" data-page="my-polls" class="nav-item-auth hidden">我的投票</a>
                 
-                <div id="auth-links" style="display: flex; gap: 10px;">
+                <div id="auth-links" class="nav-auth-container">
                     <button onclick="openModal('login-modal')">登录</button>
                     <button onclick="openModal('register-modal')">注册</button>
                 </div>
                 
-                <div id="user-links" style="display: none;" class="user-info">
+                <div id="user-links" class="hidden user-info">
                     <div class="user-avatar" id="user-avatar">U</div>
                     <button id="logout-btn">退出</button>
                 </div>
@@ -33,7 +33,7 @@
             <div class="card">
                 <div class="card-header">
                     <div class="card-title">热门投票</div>
-                    <a href="#" class="btn btn-primary" data-page="create-poll" style="display: none;">创建投票</a>
+                    <a href="#" class="btn btn-primary nav-item-auth hidden" data-page="create-poll">创建投票</a>
                 </div>
                 <div id="polls-list" class="poll-list">
                 </div>
@@ -45,15 +45,16 @@
                 <div class="card-header">
                     <div class="card-title">创建新投票</div>
                 </div>
-                <form id="create-poll-form">
+                <form id="create-poll-form" novalidate>
                     <div class="form-group">
-                        <label class="form-label">投票标题 *</label>
-                        <input type="text" class="form-input" name="title" placeholder="请输入投票标题" required>
+                        <label class="form-label">投票标题 <span class="text-secondary">*</span></label>
+                        <input type="text" class="form-input" name="title" placeholder="请输入投票标题" required minlength="2" maxlength="200">
+                        <div class="form-error hidden" data-error="title"></div>
                     </div>
                     
                     <div class="form-group">
                         <label class="form-label">投票描述</label>
-                        <textarea class="form-textarea" name="description" placeholder="请输入投票描述（可选）"></textarea>
+                        <textarea class="form-textarea" name="description" placeholder="请输入投票描述（可选）" maxlength="2000"></textarea>
                     </div>
                     
                     <div class="form-row">
@@ -65,7 +66,7 @@
                             </select>
                         </div>
                         
-                        <div class="form-group" id="max-choices-group" style="display: none;">
+                        <div class="form-group hidden" id="max-choices-group">
                             <label class="form-label">最多可选</label>
                             <select class="form-select" name="max_choices">
                                 <option value="2">2 项</option>
@@ -87,31 +88,32 @@
                     
                     <div class="form-group">
                         <label class="form-label">截止时间</label>
-                        <input type="datetime-local" class="form-input" name="end_time">
+                        <input type="datetime-local" class="form-input" name="end_time" id="end-time-input">
                         <div class="form-hint">留空则永久有效</div>
                     </div>
                     
                     <div class="form-group">
-                        <label class="form-label">投票选项 *</label>
+                        <label class="form-label">投票选项 <span class="text-secondary">*</span></label>
                         <div id="create-options">
                         </div>
                         <button type="button" class="btn btn-add-option" id="add-option-btn">
                             + 添加选项
                         </button>
+                        <div class="form-error hidden" data-error="options"></div>
                     </div>
                     
-                    <div class="form-group" style="display: flex; gap: 20px; margin-top: 20px;">
-                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <div class="form-checkbox-group">
+                        <label class="form-checkbox-item">
                             <input type="checkbox" name="is_anonymous" checked>
                             <span>匿名投票（不记录投票者身份）</span>
                         </label>
-                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <label class="form-checkbox-item">
                             <input type="checkbox" name="allow_guest" checked>
                             <span>允许游客投票</span>
                         </label>
                     </div>
                     
-                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary w-full mt-6" id="create-poll-btn">
                         创建投票
                     </button>
                 </form>
@@ -140,22 +142,24 @@
                 <div class="modal-title">登录</div>
                 <button class="modal-close">&times;</button>
             </div>
-            <form id="login-form">
+            <form id="login-form" novalidate>
                 <div class="form-group">
                     <label class="form-label">用户名</label>
                     <input type="text" class="form-input" name="username" placeholder="请输入用户名" required>
+                    <div class="form-error hidden" data-error="username"></div>
                 </div>
                 <div class="form-group">
                     <label class="form-label">密码</label>
                     <input type="password" class="form-input" name="password" placeholder="请输入密码" required>
+                    <div class="form-error hidden" data-error="password"></div>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <button type="submit" class="btn btn-primary w-full" id="login-btn">
                     登录
                 </button>
             </form>
-            <div style="text-align: center; margin-top: 16px;">
-                <span style="color: var(--text-secondary);">还没有账号？</span>
-                <button type="button" class="modal-close" style="color: var(--primary-color); background: none; border: none; cursor: pointer;" onclick="closeModal('login-modal'); openModal('register-modal');">立即注册</button>
+            <div class="auth-switch">
+                <span>还没有账号？</span>
+                <button type="button" class="link-text" onclick="switchAuthModal('register')">立即注册</button>
             </div>
         </div>
     </div>
@@ -166,30 +170,34 @@
                 <div class="modal-title">注册</div>
                 <button class="modal-close">&times;</button>
             </div>
-            <form id="register-form">
+            <form id="register-form" novalidate>
                 <div class="form-group">
-                    <label class="form-label">用户名 *</label>
-                    <input type="text" class="form-input" name="username" placeholder="请输入用户名" required>
+                    <label class="form-label">用户名 <span class="text-secondary">*</span></label>
+                    <input type="text" class="form-input" name="username" placeholder="请输入用户名（2-50字符）" required minlength="2" maxlength="50">
+                    <div class="form-error hidden" data-error="username"></div>
                 </div>
                 <div class="form-group">
                     <label class="form-label">邮箱（可选）</label>
                     <input type="email" class="form-input" name="email" placeholder="请输入邮箱">
+                    <div class="form-error hidden" data-error="email"></div>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">密码 *</label>
-                    <input type="password" class="form-input" name="password" placeholder="请输入密码（至少6位）" required>
+                    <label class="form-label">密码 <span class="text-secondary">*</span></label>
+                    <input type="password" class="form-input" name="password" placeholder="请输入密码（至少6位）" required minlength="6">
+                    <div class="form-error hidden" data-error="password"></div>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">确认密码 *</label>
+                    <label class="form-label">确认密码 <span class="text-secondary">*</span></label>
                     <input type="password" class="form-input" name="confirm_password" placeholder="请再次输入密码" required>
+                    <div class="form-error hidden" data-error="confirm_password"></div>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <button type="submit" class="btn btn-primary w-full" id="register-btn">
                     注册
                 </button>
             </form>
-            <div style="text-align: center; margin-top: 16px;">
-                <span style="color: var(--text-secondary);">已有账号？</span>
-                <button type="button" style="color: var(--primary-color); background: none; border: none; cursor: pointer;" onclick="closeModal('register-modal'); openModal('login-modal');">立即登录</button>
+            <div class="auth-switch">
+                <span>已有账号？</span>
+                <button type="button" class="link-text" onclick="switchAuthModal('login')">立即登录</button>
             </div>
         </div>
     </div>
